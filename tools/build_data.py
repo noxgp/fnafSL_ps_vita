@@ -242,6 +242,22 @@ def main():
     n, size = build_pak(d, img_pos, kyso, os.path.join(game, 'images.pak'))
     print('  %d images, %.0f MB' % (n, size / 1e6))
 
+    print('embedded files...')       # subtitles and blueprint texts, read by the Ini objects
+    os.makedirs(os.path.join(game, 'files'), exist_ok=True)
+    nfiles = 0
+    for cid, p, sz in chunks(d):
+        if cid == 0x2238:
+            q = p + 8; n = struct.unpack_from('<i', d, q)[0]; q += 4
+            for i in range(n):
+                ln = struct.unpack_from('<h', d, q)[0]; q += 2
+                name = d[q:q + ln * 2].decode('utf-16-le'); q += ln * 2
+                size = struct.unpack_from('<i', d, q)[0]; q += 4
+                base = name.replace('\\', '/').split('/')[-1]
+                with open(os.path.join(game, 'files', base), 'wb') as f:
+                    f.write(d[q:q + size])
+                q += size; nfiles += 1
+    print('  %d files' % nfiles)
+
     print('game.ccn...')
     out = bytearray(d[:16])
     for cid, p, sz in chunks(d):

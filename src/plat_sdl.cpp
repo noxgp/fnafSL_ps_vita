@@ -326,6 +326,16 @@ void image(int h, float x, float y, float sx, float sy, float angle, int opacity
     } else SDL_RenderCopyF(ren, t, &s, &d);
 }
 
+// draw the top-left w x h part of an image (no hotspot), for tiled backdrops
+void imagePart(int h, float x, float y, int w, int hh) {
+    const ImgInfo* ii = info(h); if (!ii) return;
+    SDL_Texture* t = tex(h); if (!t) return;
+    SDL_Rect s = {0, 0, std::max(1, w * ii->tw / std::max(1, ii->w)), std::max(1, hh * ii->th / std::max(1, ii->h))};
+    SDL_FRect d = {x, y, (float)w, (float)hh};
+    SDL_SetTextureAlphaMod(t, 255); SDL_SetTextureColorMod(t, 255, 255, 255);
+    SDL_SetTextureBlendMode(t, ii->tf == 3 ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
+    SDL_RenderCopyF(ren, t, &s, &d);
+}
 void rect(int x, int y, int w, int h, uint32_t rgb, int opacity) {
     SDL_SetRenderDrawBlendMode(ren, opacity < 255 ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_NONE);
     SDL_SetRenderDrawColor(ren, (rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, (Uint8)opacity);
@@ -912,7 +922,14 @@ void Run::draw() {
         float oy = (ld.options & 2) ? winY * ld.yCoef : (float)winY;
         for (auto& b : backdrops) {
             if (b.layer != (int)L) continue;
-            if (b.img >= 0) gfx::image(b.img, b.x - ox + (gfx::info(b.img) ? gfx::info(b.img)->hx : 0), b.y - oy + (gfx::info(b.img) ? gfx::info(b.img)->hy : 0), 1, 1, 0, 255, 0xFFFFFF, false);
+            const ImgInfo* bi = b.img >= 0 ? gfx::info(b.img) : nullptr;
+            if (bi && b.type == 0 && (b.w > bi->w || b.h > bi->h)) {   // quick backdrop with a motif: tile it, clipped to its size
+                for (int ty = 0; ty < b.h; ty += bi->h) for (int tx = 0; tx < b.w; tx += bi->w) {
+                    float px = b.x - ox + tx, py = b.y - oy + ty;
+                    if (px > app->w || py > app->h || px + bi->w < 0 || py + bi->h < 0) continue;
+                    gfx::imagePart(b.img, px, py, std::min(bi->w, b.w - tx), std::min(bi->h, b.h - ty));
+                }
+            } else if (bi) gfx::image(b.img, b.x - ox + bi->hx, b.y - oy + bi->hy, 1, 1, 0, 255, 0xFFFFFF, false);
             else gfx::rect(b.x - (int)ox, b.y - (int)oy, b.w, b.h, b.color, 255);
         }
         for (Obj* o : sorted) {

@@ -205,6 +205,7 @@ struct Run {
     void animate(Obj* o);
     bool collide(Obj* a, Obj* b);
     bool pointIn(Obj* o, int px, int py);
+    void layerAdjust(Obj* o, int& px, int& py);   // screen point in frame coords -> coords of the object's layer
     void bbox(Obj* o, int& x1, int& y1, int& x2, int& y2);
     void bboxRaw(Obj* o, int& x1, int& y1, int& x2, int& y2);
     int  objWidth(Obj* o);

@@ -32,6 +32,11 @@ struct IniData {
         groups.clear();
         if (file.empty()) return;
         FILE* f = fopen(save_path(file.c_str()).c_str(), "rb");
+        if (!f) {   // files embedded in the game (subtitles, blueprint texts)
+            std::string base = file; size_t sl = base.find_last_of("/\\"); if (sl != std::string::npos) base = base.substr(sl + 1);
+            f = fopen(data_path(("files/" + base).c_str()).c_str(), "rb");
+            if (f) LOG("ini: embedded file %s\n", base.c_str());
+        }
         if (!f) return;
         char line[4096]; std::string cur;
         while (fgets(line, sizeof line, f)) {
@@ -180,7 +185,7 @@ struct ExtMT : ExtBase {
     }
     bool selectUnder(Run* rh, short oi, int slot) {
         if (slot < 0 || slot >= 10 || !gTouch[slot].active) return false;
-        return rh->filter(oi, false, [&](Obj* o) { int x1, y1, x2, y2; rh->bbox(o, x1, y1, x2, y2); int tx = (int)gTouch[slot].x, ty = (int)gTouch[slot].y; return tx >= x1 && tx < x2 && ty >= y1 && ty < y2; });
+        return rh->filter(oi, false, [&](Obj* o) { int x1, y1, x2, y2; rh->bbox(o, x1, y1, x2, y2); int tx = (int)gTouch[slot].x, ty = (int)gTouch[slot].y; rh->layerAdjust(o, tx, ty); return tx >= x1 && tx < x2 && ty >= y1 && ty < y2; });
     }
     bool condition(Run* rh, int num, Evt& e) override {
         switch (num) {

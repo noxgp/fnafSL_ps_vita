@@ -350,7 +350,7 @@ void Run::startFrame(int index) {
         if (d->type == 1 || (d->type == 0 && d->fill == 3)) {
             b.img = d->bimg;
             const ImgInfo* ii = gfx::info(b.img);
-            if (ii) { b.w = ii->w; b.h = ii->h; }
+            if (ii && d->type == 1) { b.w = ii->w; b.h = ii->h; }   // quick backdrops keep their own size and tile the image
         }
         if (d->type == 0 && d->fill == 0 && b.img < 0) continue;
         backdrops.push_back(b);
@@ -764,7 +764,15 @@ bool Run::collide(Obj* a, Obj* b) {
     }
     return false;
 }
+void Run::layerAdjust(Obj* o, int& px, int& py) {
+    if (o->def->oeFlags & 2048) return;
+    if (o->layer < 0 || o->layer >= (int)fr->layers.size()) return;
+    LayerDef& ld = fr->layers[o->layer];
+    if (ld.options & 1) px -= (int)lroundf(winX * (1.0f - ld.xCoef));
+    if (ld.options & 2) py -= (int)lroundf(winY * (1.0f - ld.yCoef));
+}
 bool Run::pointIn(Obj* o, int px, int py) {
+    layerAdjust(o, px, py);
     int x1, y1, x2, y2; bbox(o, x1, y1, x2, y2);
     if (px < x1 || px >= x2 || py < y1 || py >= y2) return false;
     if ((o->type == 2) && o->img >= 0 && o->angle == 0 && o->scaleX != 0 && o->scaleY != 0) {
