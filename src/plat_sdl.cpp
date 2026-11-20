@@ -3,6 +3,7 @@
 #include <SDL2/SDL.h>
 #include <cstdarg>
 #include <list>
+#include <unordered_set>
 #ifdef __vita__
 #include <psp2/kernel/processmgr.h>
 #include <psp2/power.h>
@@ -75,6 +76,7 @@ static size_t TEX_BUDGET = 190u << 20;
 static size_t TEX_BUDGET = 400u << 20;
 #endif
 static std::unordered_map<int, std::vector<uint8_t>> masks;
+static size_t maskBytes = 0;
 static const std::map<int, FontDef>* fontDefs = nullptr;
 
 void setFonts(const std::map<int, FontDef>* f) { fontDefs = f; }
@@ -218,7 +220,6 @@ bool alphaAt(int h, int px, int py) {
     if (ii->tf == 3) return true;
     auto it = masks.find(h);
     if (it == masks.end()) {
-        static size_t maskBytes = 0;
         if (maskBytes > (24u << 20)) { masks.clear(); maskBytes = 0; }
         maskBytes += (size_t)ii->tw * ii->th;
         std::vector<uint8_t> b = blobOf(h);
@@ -239,6 +240,14 @@ bool alphaAt(int h, int px, int py) {
 
 void preload(const std::vector<int>& imgs) {
     if (pfThread) { while (!pfDone) { pump((size_t)-1); SDL_Delay(1); } pfJoin(); pump((size_t)-1); }
+    {   // free what the new frame doesn't use, so its own images fit in the budget
+        std::unordered_set<int> need(imgs.begin(), imgs.end());
+        for (auto it = texs.begin(); it != texs.end();) {
+            if (need.count(it->first)) { ++it; continue; }
+            SDL_DestroyTexture(it->second.t); texBytes -= it->second.bytes; lru.erase(it->second.it); it = texs.erase(it);
+        }
+        masks.clear(); maskBytes = 0;
+    }
     size_t total = 0;
     for (int h : imgs) { const ImgInfo* ii = info(h); if (ii) total += rawSize(ii); }
     LOG("frame images %d, %.1f MB\n", (int)imgs.size(), total / 1048576.0);

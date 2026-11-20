@@ -31,6 +31,7 @@ static bool readPosition(Run* rh, Param& p, int& x, int& y, int& layer, int& dir
         Obj* par = rh->exprObject(p.posParent);
         if (!par) return false;
         x += par->x; y += par->y;
+        if (par->def->oeFlags & 2048) { x += rh->winX; y += rh->winY; }   // parent follows the screen: its x/y are screen coords
         if (layer == -1 || true) layer = par->layer;
         if (p.posFlags & 2) dir = par->rcDir;
     }
@@ -455,6 +456,7 @@ void Run::execAction(Evt& a) {
                 Param& p = a.p[0];
                 int x, y, l, d;
                 if (!readPosition(this, p, x, y, l, d)) return;
+                if (p.posParent != -1) { OIDef* cd = app->oi(p.cdpOi); if (cd && (cd->oeFlags & 2048)) { x -= winX; y -= winY; } }
                 Obj* o = createObject(p.cdpOi, x, y, l, p.cdpHFII);
                 if (!o) return;
                 if (o->hasAnim && (p.posFlags & 8) == 0) { o->rcDir = d & 31; }
@@ -471,7 +473,7 @@ void Run::execAction(Evt& a) {
     if (!o) return;
     switch (hi) {
         case 0: return;
-        case 1: { int x, y, l, d; if (readPosition(this, a.p[0], x, y, l, d)) { o->x = x; o->y = y; } return; }
+        case 1: { int x, y, l, d; if (readPosition(this, a.p[0], x, y, l, d)) { if (a.p[0].posParent != -1 && (o->def->oeFlags & 2048)) { x -= winX; y -= winY; } o->x = x; o->y = y; } return; }
         case 2: o->x = evalInt(a.p[0]); return;
         case 3: o->y = evalInt(a.p[0]); return;
         case 4: if (o->mv && o->mv->type == 5) pathStop(o); o->mvStopped = true; o->rcSpeed = 0; return;

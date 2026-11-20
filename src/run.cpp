@@ -934,7 +934,11 @@ void Run::selectMovement(Obj* o, int n) {
 void Run::shoot(Obj* o, Param& p) {
     int x, y, l, d;
     x = p.posX; y = p.posY; d = p.posDir;
-    if (p.posParent != -1) { x += o->x; y += o->y; }
+    if (p.posParent != -1) {
+        x += o->x; y += o->y;
+        if (o->def->oeFlags & 2048) { x += winX; y += winY; }
+        OIDef* cd = app->oi(p.cdpOi); if (cd && (cd->oeFlags & 2048)) { x -= winX; y -= winY; }
+    }
     Obj* b = createObject(p.cdpOi, x, y, o->layer, p.cdpHFII);
     if (!b) return;
     b->rcDir = (p.posFlags & 2) ? o->rcDir : dirFromMask(this, d);
