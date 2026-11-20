@@ -1,0 +1,45 @@
+# PS Vita build:  make -f Makefile.vita   (needs VITASDK + SDL2 for Vita with patches/sdl2-vita-rgba4444.patch)
+# Base VPK = engine + fonts only. Personal all-in-one VPK:  make -f Makefile.vita DATA=fnafsl_data/game  (never share that one)
+TITLE_ID = FNSL00001
+TITLE    = FNaF Sister Location
+DATA    ?=
+PREFIX   = arm-vita-eabi
+CC       = $(PREFIX)-gcc
+CXX      = $(PREFIX)-g++
+SRC = src/ccn.cpp src/run.cpp src/run_ev.cpp src/ext.cpp src/plat_sdl.cpp
+FLAGS = -Wl,-q -O2 -g -ffast-math -mfpu=neon -mcpu=cortex-a9 -Isrc -Ithird/stb -Ithird/lz4 -I$(VITASDK)/arm-vita-eabi/include
+CXXFLAGS = $(FLAGS) -std=gnu++17 -Wno-narrowing -fno-strict-aliasing
+LIBS = -lSDL2 -lSceGxm_stub -lSceDisplay_stub -lSceCtrl_stub -lSceAudio_stub -lSceAudioIn_stub -lSceSysmodule_stub \
+       -lSceCommonDialog_stub -lSceAppMgr_stub -lSceTouch_stub -lSceHid_stub -lSceMotion_stub -lScePower_stub \
+       -lSceAppUtil_stub -lSceIme_stub -lSceKernelDmacMgr_stub -lSceVshBridge_stub -lpthread -lm -lc
+FONTS = $(wildcard vpk/data/fonts/*.ttf)
+GAME  = $(if $(DATA),$(shell cd $(DATA) && find . -type f | sed 's|^\./||'))
+
+all: build/fnafsl.vpk
+
+build/stbv.o: src/stbv.c
+	@mkdir -p build
+	$(CC) $(FLAGS) -c $< -o $@
+
+build/fnafsl.elf: $(SRC) src/*.hpp build/stbv.o
+	$(CXX) $(CXXFLAGS) -o $@ $(SRC) build/stbv.o $(LIBS)
+
+build/eboot.bin: build/fnafsl.elf
+	vita-elf-create $< build/fnafsl.velf
+	vita-make-fself -c -s build/fnafsl.velf $@
+
+build/param.sfo:
+	@mkdir -p build
+	vita-mksfoex -s TITLE_ID=$(TITLE_ID) -d ATTRIBUTE2=12 "$(TITLE)" $@
+
+build/fnafsl.vpk: build/eboot.bin build/param.sfo
+	vita-pack-vpk -s build/param.sfo -b build/eboot.bin \
+	  -a vpk/sce_sys/icon0.png=sce_sys/icon0.png \
+	  -a vpk/sce_sys/livearea/contents/bg.png=sce_sys/livearea/contents/bg.png \
+	  -a vpk/sce_sys/livearea/contents/startup.png=sce_sys/livearea/contents/startup.png \
+	  -a vpk/sce_sys/livearea/contents/template.xml=sce_sys/livearea/contents/template.xml \
+	  $(foreach f,$(FONTS),-a $(f)=data/fonts/$(notdir $(f))) \
+	  $(foreach f,$(GAME),-a $(DATA)/$(f)=data/$(f)) $@
+
+clean:
+	rm -rf build

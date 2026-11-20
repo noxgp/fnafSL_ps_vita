@@ -1,0 +1,30 @@
+diff --git a/src/render/vitagxm/SDL_render_vita_gxm.c b/src/render/vitagxm/SDL_render_vita_gxm.c
+index 320f679..bde50ea 100644
+--- a/src/render/vitagxm/SDL_render_vita_gxm.c
++++ b/src/render/vitagxm/SDL_render_vita_gxm.c
+@@ -105,7 +105,7 @@ SDL_RenderDriver VITA_GXM_RenderDriver = {
+     .info = {
+         .name = "VITA gxm",
+         .flags = SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC | SDL_RENDERER_TARGETTEXTURE,
+-        .num_texture_formats = 8,
++        .num_texture_formats = 9,
+         .texture_formats = {
+             [0] = SDL_PIXELFORMAT_ABGR8888,
+             [1] = SDL_PIXELFORMAT_ARGB8888,
+@@ -115,6 +115,7 @@ SDL_RenderDriver VITA_GXM_RenderDriver = {
+             [5] = SDL_PIXELFORMAT_IYUV,
+             [6] = SDL_PIXELFORMAT_NV12,
+             [7] = SDL_PIXELFORMAT_NV21,
++            [8] = SDL_PIXELFORMAT_RGBA4444,
+         },
+         .max_texture_width = 4096,
+         .max_texture_height = 4096,
+@@ -136,6 +137,8 @@ static int PixelFormatToVITAFMT(Uint32 format)
+         return SCE_GXM_TEXTURE_FORMAT_U5U6U5_RGB;
+     case SDL_PIXELFORMAT_BGR565:
+         return SCE_GXM_TEXTURE_FORMAT_U5U6U5_BGR;
++    case SDL_PIXELFORMAT_RGBA4444:
++        return SCE_GXM_TEXTURE_FORMAT_U4U4U4U4_RGBA;
+     case SDL_PIXELFORMAT_YV12:
+         return SCE_GXM_TEXTURE_FORMAT_YVU420P3_CSC0;
+     case SDL_PIXELFORMAT_IYUV:

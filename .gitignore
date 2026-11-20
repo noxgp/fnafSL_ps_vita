@@ -1,0 +1,18 @@
+# build output
+build/
+fnaf3
+*.o
+*.velf
+*.elf
+*.vpk
+__pycache__/
+save/
+
+# game files: never commit these
+*.apk
+*.ccn
+*.pak
+fnaf3_data/
+game/
+s[0-9][0-9][0-9][0-9].ogg
+s[0-9][0-9][0-9][0-9].wav
