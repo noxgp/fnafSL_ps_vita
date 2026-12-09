@@ -1,4 +1,4 @@
-# FNaF: Sister Location for PS Vita
+# FNAF: Sister Location for PS Vita
 
 An unofficial PS Vita port of **Five Nights at Freddy's: Sister Location** (Android version 2.0.6).
 
