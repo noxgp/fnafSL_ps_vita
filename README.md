@@ -89,5 +89,5 @@ The Linux build also runs headless for automated tests: `FNAF_HEADLESS=1 FNAF_SC
 
 ## Credits
 
-- Port by **Nox**, developed with the help of Claude (Anthropic).
+- Port by **Nox**.
 - *Five Nights at Freddy's: Sister Location* © Scott Cawthon. This is a non-commercial fan project, not affiliated with or endorsed by Scott Cawthon or Clickteam. Please buy the game.
