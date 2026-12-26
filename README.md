@@ -1,6 +1,6 @@
 # FNAF: Sister Location for PS Vita
 
-An unofficial PS Vita port of **Five Nights at Freddy's: Sister Location** (Android version 2.0.6).
+An unofficial PS Vita port of **Five Nights at Freddy's: Sister Location** (Android version 2.0.5).
 
 It is not an emulator or a transpiler. It is a Clickteam Fusion runtime written from scratch in C++ (the same engine as the FNaF 2 and FNaF 3 Vita ports). It loads the original game data from the Android APK and runs the game's events, animations, movements and collisions the way the official runtime does. Rendering uses SDL2 on the Vita GPU, and audio goes through a custom mixer.
 
@@ -28,7 +28,7 @@ The game is played on the touch screen, like on Android. On top of that:
 
 You need a Vita with HENkaku/Ensō and VitaShell. You also need a PC with Python 3.8+ and ffmpeg.
 
-1. **Get the APK.** Use the Sister Location Android APK version 2.0.6 from your own purchase.
+1. **Get the APK.** Use the Sister Location Android APK version 2.0.5 from your own purchase.
 2. **Build the game data on your PC.**
    ```
    pip install numpy pillow lz4

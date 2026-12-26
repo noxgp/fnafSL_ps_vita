@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the FNaF: Sister Location PS Vita game data from your own Android APK (version 2.0.6).
+"""Build the FNaF: Sister Location PS Vita game data from your own Android APK (version 2.0.5).
 
 usage:
     python tools/build_data.py fnafsl.apk [--out fnafsl_data] [--vpk FNaFSL_Vita.vpk]
@@ -224,7 +224,7 @@ def main():
         if cid == 0x6666:
             img_pos = p + 8
     if oi_pos is None or img_pos is None:
-        sys.exit('application.ccn has an unexpected layout: is this the FNaF Sister Location Android APK 2.0.6?')
+        sys.exit('application.ccn has an unexpected layout: is this the FNaF Sister Location Android APK 2.0.5?')
     for cid, p, sz in chunks(d):
         if cid == 0x2223:
             aw, ah = struct.unpack_from('<hh', d, p + 8 + 12)
